@@ -121,8 +121,10 @@ export function deleteDriverClickHandler(btnSprite: Sprite) {
     console.log(diver);
     if (diver) {
       if (diver.parent) {
+        if (diver.targetStar?.isDiverTarget) {
+          diver.targetStar.isDiverTarget = false;
+        }
         diver.parent.removeChild(diver);
-        diver.destroy(true);
       }
     }
   });
@@ -145,8 +147,10 @@ function animateSingleDiver(
   const isResting =
     diver.movementPhase === "rest" || diver.movementPhase === "toStart";
   const oxygenDelta =
-    (isResting ? OXYGEN_REGEN_ML_PER_SEC : -OXYGEN_CONSUMPTION_ML_PER_SEC) *
-    deltaSeconds;
+    (isResting
+      ? OXYGEN_REGEN_ML_PER_SEC
+      : -OXYGEN_CONSUMPTION_ML_PER_SEC -
+        (diver.attachedStar ? diver.attachedStar.nominal : 0)) * deltaSeconds;
   diver.oxygenMl = Math.min(
     MAX_OXYGEN_ML,
     Math.max(0, (diver.oxygenMl ?? MAX_OXYGEN_ML) + oxygenDelta),
@@ -212,7 +216,6 @@ function animateSingleDiver(
           diver.oxygenMl -= star.nominal * oxygenPerNominal;
 
           star.isFall = true;
-          star.fallSpeed = 0;
           star.anchor.set(1, 0.75);
 
           if (star.parent === diver.parent && diver.parent) {
@@ -285,6 +288,7 @@ function animateSingleDiver(
         }
       } else {
         diver.y = targetY;
+        diver.lastStopInd = undefined;
 
         if (diver.attachedStar) {
           const starUid = diver.attachedStar.uid;
