@@ -20,11 +20,12 @@ const STAR_ALIASES = [
 ];
 
 export interface StarSprite extends Sprite {
-  fallSpeed?: number;
   isFall?: boolean;
   nominal: number;
   isDiverTarget?: true;
 }
+
+const FALL_SPEED = 80;
 
 export function addStarClickHandler(
   backgroundContainer: Container,
@@ -47,7 +48,6 @@ export function addStarClickHandler(
     star.x = localPoint.x;
     star.y = localPoint.y;
 
-    star.fallSpeed = 0.3 + Math.random() * 1.2;
     star.nominal = randomInd + 1;
 
     backgroundContainer.addChild(star);
@@ -65,13 +65,11 @@ export function animateStars(
 
     if (star.isFall) continue;
 
-    if (star.fallSpeed !== undefined && hitArea) {
-      star.fallSpeed += 0.3;
-
+    if (hitArea) {
       const bottomBoundary = hitArea.y + hitArea.height;
 
       if (star.y < bottomBoundary - 40) {
-        star.y += (star.fallSpeed * time.deltaTime) / 16.67;
+        star.y += (FALL_SPEED * time.deltaMS) / 1000;
       } else {
         star.isFall = true;
       }
